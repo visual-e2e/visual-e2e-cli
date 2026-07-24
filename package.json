@@ -1,0 +1,52 @@
+{
+  "name": "@visual-e2e/cli",
+  "version": "0.1.0",
+  "description": "Visual E2E CLI (vet) — scaffold, release, and publish",
+  "type": "module",
+  "bin": {
+    "vet": "./dist/index.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "default": "./dist/types.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/visual-e2e/visual-e2e-cli.git"
+  },
+  "keywords": [
+    "visual-e2e",
+    "vet",
+    "cli",
+    "scaffold"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@inquirer/prompts": "^8.5.2",
+    "commander": "^13.1.0",
+    "semver": "^7.7.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/semver": "^7.7.1",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}
