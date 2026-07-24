@@ -90,7 +90,20 @@ module.exports = {
 | `vet release [bump]` | 干净工作区 + 允许分支 → 拉 `release-v*` → bump → 可选 CHANGELOG → 提交推送 |
 | `vet pub` | 干净工作区 + 允许分支 → `prepublish` → 推送分支 → tag → `gh release`（`assets`）→ `postpublish` |
 
-项目特有逻辑（CDN、Electron 构建、站点同步）写在仓库脚本里，通过 `hooks` 字符串调用；CLI 不内置云厂商或打包细节。
+项目特有逻辑（CDN、Electron 构建、站点同步、npm publish）写在仓库脚本或 `hooks` 里；CLI 不内置云厂商细节。
+
+### 本仓库发版（`@visual-e2e/cli`）
+
+先用本地构建的 `vet`（无需已发布到 npm）：
+
+```bash
+npm install && npm run build && npm link
+npm run release          # 或 vet release [patch|minor|major]
+# 合并 release-v* 到 master 后
+npm run pub              # push + tag + gh release + npm publish
+```
+
+`.vetcli.cjs` 中 `postpublish` 为 `npm publish`；scoped 包已设 `publishConfig.access: "public"`。需已 `npm login` 且对 `@visual-e2e` 有权限。
 
 ## 扩展
 
