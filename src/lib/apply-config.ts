@@ -7,6 +7,7 @@ export interface ToolScaffoldConfig {
   description: string;
   version: string;
   packageName: string;
+  authorName: string;
   preferredProd: number;
   devPort: number;
   webDevPort: number;
@@ -34,6 +35,7 @@ export function applyToolConfig(root: string, config: ToolScaffoldConfig): void 
     __TOOL_DESCRIPTION__: config.description,
     __TOOL_VERSION__: config.version,
     __PACKAGE_NAME__: config.packageName,
+    __AUTHOR_NAME__: config.authorName,
     __PREFERRED_PROD_PORT__: String(config.preferredProd),
     __DEV_PORT__: String(config.devPort),
     __WEB_DEV_PORT__: String(config.webDevPort),
@@ -82,7 +84,8 @@ function ensureToolJson(root: string, config: ToolScaffoldConfig): void {
           description: config.description,
           icon: "tool",
           category: "test",
-          rpc: { protocolVersion: 1 },
+          author: { name: config.authorName },
+          rpc: { protocolVersion: 2 },
           capabilities: ["project.context"],
           ports: {
             preferredProd: config.preferredProd,
@@ -107,6 +110,7 @@ function ensureToolJson(root: string, config: ToolScaffoldConfig): void {
     raw.version = config.version;
     raw.name = config.name;
     raw.description = config.description;
+    raw.author = { name: config.authorName };
     const ports = (raw.ports as Record<string, unknown> | undefined) ?? {};
     ports.preferredProd = config.preferredProd;
     ports.prod = config.preferredProd;

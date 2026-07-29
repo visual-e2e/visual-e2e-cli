@@ -13,6 +13,7 @@ export function registerInitCommand(program: Command): void {
     .option("--id <id>", "Tool id (kebab-case)")
     .option("--name <name>", "Display name")
     .option("--description <text>", "Tool description")
+    .option("--author <name>", "Author / member display name")
     .option("--tool-version <semver>", "Initial tool version", "1.0.0")
     .option("--port <n>", "Preferred production port")
     .option("--template-ref <ref>", "Git ref of visual-e2e-tool-template", "master")
@@ -20,12 +21,14 @@ export function registerInitCommand(program: Command): void {
     .option("--template-url <url>", "Override template git/archive URL")
     .option("--force", "Allow non-empty target directory", false)
     .option("--yes", "Skip interactive prompts when required flags are set", false)
+    .option("--skip-install", "Skip npm install after scaffolding", false)
     .action(async (dir: string | undefined, options) => {
       await initToolCommand({
         dir,
         id: options.id,
         name: options.name,
         description: options.description,
+        author: options.author,
         version: options.toolVersion,
         port: options.port ? Number(options.port) : undefined,
         templateRef: options.templateRef,
@@ -33,6 +36,7 @@ export function registerInitCommand(program: Command): void {
         templateUrl: options.templateUrl,
         force: Boolean(options.force),
         yes: Boolean(options.yes),
+        skipInstall: Boolean(options.skipInstall),
       });
     });
 }
