@@ -1,6 +1,6 @@
 {
   "name": "@visual-e2e/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Visual E2E CLI (vet) — scaffold, release, and publish",
   "type": "module",
   "bin": {
