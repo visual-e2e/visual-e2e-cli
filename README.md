@@ -32,9 +32,10 @@ vet pub
 
 ### `vet init tool`
 
-1. 交互填写 tool 配置（id / 名称 / 描述 / 版本 / 端口）  
+1. 交互填写 tool 配置（id / 名称 / 描述 / 成员 / 版本 / 端口）  
 2. 拉取 [visual-e2e-tool-template](https://github.com/visual-e2e/visual-e2e-tool-template)  
-3. 将配置写入模板占位符  
+3. 将配置写入模板占位符（含 `tool.json` 的 `author.name`）  
+4. 自动执行 `npm install`
 
 选项：
 
@@ -44,18 +45,20 @@ vet pub
 | `--id` | 工具 id（kebab-case） |
 | `--name` | 展示名 |
 | `--description` | 描述 |
+| `--author` | 成员展示名（写入 `author.name`），默认取 `git config user.name` 或 `visual-e2e` |
 | `--tool-version` | 工具初始版本，默认 `1.0.0` |
 | `--port` | 首选生产端口 |
-| `--template-ref` | 模板 git 分支/tag，默认 `main` |
+| `--template-ref` | 模板 git 分支/tag，默认 `master` |
 | `--template-path` | 使用本地模板目录（不访问 GitHub） |
 | `--template-url` | 自定义模板 archive URL |
 | `--force` | 允许非空目录 |
 | `--yes` | 在已提供必要参数时跳过交互 |
+| `--skip-install` | 跳过脚手架后的 `npm install` |
 
 本地联调模板：
 
 ```bash
-vet init tool --template-path ../visual-e2e-tool-template --id demo --name Demo --port 7209 --yes
+vet init tool --template-path ../visual-e2e-tool-template --id demo --name Demo --author visual-e2e --port 7209 --yes
 ```
 
 ### `.vetcli.js` / `vet release` / `vet pub`

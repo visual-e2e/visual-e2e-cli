@@ -1,11 +1,14 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { input, number } from "@inquirer/prompts";
 import { applyToolConfig, type ToolScaffoldConfig } from "../lib/apply-config.js";
 import { fetchTemplate } from "../lib/fetch-template.js";
 import { assertEmptyOrForce, ensureDir } from "../lib/fs-utils.js";
+import { runArgs } from "../lib/shell.js";
 
 const ID_RE = /^[a-z][a-z0-9-]*$/;
+const DEFAULT_AUTHOR = "visual-e2e";
 
 export interface InitToolOptions {
   dir?: string;
@@ -13,12 +16,14 @@ export interface InitToolOptions {
   name?: string;
   description?: string;
   version?: string;
+  author?: string;
   port?: number;
   templateRef: string;
   templatePath?: string;
   templateUrl?: string;
   force: boolean;
   yes: boolean;
+  skipInstall?: boolean;
 }
 
 export async function initToolCommand(options: InitToolOptions): Promise<void> {
@@ -38,11 +43,22 @@ export async function initToolCommand(options: InitToolOptions): Promise<void> {
   console.log(`→ Applying config…`);
   applyToolConfig(targetDir, config);
 
+  if (!options.skipInstall) {
+    console.log(`→ npm install…`);
+    try {
+      runArgs(targetDir, "npm", ["install"]);
+    } catch (err) {
+      console.error(
+        `[WARN] npm install failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      console.error("请稍后在项目目录手动执行: npm install");
+    }
+  }
+
   console.log(`
 ✔ Tool scaffold ready: ${targetDir}
 
   cd ${options.dir?.trim() || "."}
-  npm install
   npm run dev
   npm run pack
 
@@ -50,11 +66,18 @@ Install the packed .vettool.zip from Visual E2E Test → Tools.
 `);
 }
 
+function defaultAuthorName(): string {
+  const r = spawnSync("git", ["config", "--get", "user.name"], { encoding: "utf-8" });
+  const name = (r.stdout || "").trim();
+  return name || DEFAULT_AUTHOR;
+}
+
 async function collectConfig(options: InitToolOptions): Promise<ToolScaffoldConfig> {
   let id = options.id?.trim();
   let name = options.name?.trim();
   let description = options.description?.trim() ?? "";
   let version = options.version?.trim() || "1.0.0";
+  let authorName = options.author?.trim() || "";
   let preferredProd = options.port;
 
   const canSkipPrompt = Boolean(options.yes && id && name && preferredProd);
@@ -87,6 +110,16 @@ async function collectConfig(options: InitToolOptions): Promise<ToolScaffoldConf
       ).trim();
     }
 
+    if (!options.author) {
+      authorName = (
+        await input({
+          message: "Author name",
+          default: defaultAuthorName(),
+          validate: (v) => (v.trim() ? true : "Author name is required"),
+        })
+      ).trim();
+    }
+
     if (!options.version) {
       version = (
         await input({
@@ -107,6 +140,10 @@ async function collectConfig(options: InitToolOptions): Promise<ToolScaffoldConf
     }
   }
 
+  if (!authorName) {
+    authorName = defaultAuthorName();
+  }
+
   if (!id || !ID_RE.test(id)) {
     throw new Error("Invalid tool id (kebab-case required)");
   }
@@ -124,6 +161,7 @@ async function collectConfig(options: InitToolOptions): Promise<ToolScaffoldConf
     description: description || "",
     version,
     packageName: `@visual-e2e/tool-${id}`,
+    authorName,
     preferredProd,
     devPort: dev > 1024 ? dev : preferredProd - 100,
     webDevPort: webDev > 1024 ? webDev : preferredProd - 50,
