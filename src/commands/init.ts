@@ -15,7 +15,7 @@ export function registerInitCommand(program: Command): void {
     .option("--description <text>", "Tool description")
     .option("--tool-version <semver>", "Initial tool version", "1.0.0")
     .option("--port <n>", "Preferred production port")
-    .option("--template-ref <ref>", "Git ref of visual-e2e-tool-template", "main")
+    .option("--template-ref <ref>", "Git ref of visual-e2e-tool-template", "master")
     .option("--template-path <path>", "Use a local template directory instead of GitHub")
     .option("--template-url <url>", "Override template git/archive URL")
     .option("--force", "Allow non-empty target directory", false)
